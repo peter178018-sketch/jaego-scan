@@ -284,7 +284,7 @@ button,input,select{font-family:inherit;letter-spacing:inherit}
   <div class="ghead"><span>설정</span></div>
   <div class="group">
     <div class="row" id="srvRow" hidden>
-      <div class="k">PC 서버<small id="srvSub">주소를 넣어야 저장돼요</small></div>
+      <div class="k">저장 위치<small id="srvSub">정해야 저장돼요</small></div>
       <button class="link" id="srvBtn" style="font-size:15px">설정</button>
     </div>
     <div class="row" id="quickRow">
@@ -330,6 +330,7 @@ button,input,select{font-family:inherit;letter-spacing:inherit}
 </div>
 
 <script src="itm_scan_decode.js"></script>
+<script src="gh_backend.js"></script>
 <script>
 (function(){
 'use strict';
@@ -399,6 +400,8 @@ S.quick = LS.get('quick', true);
 var REMOTE = /\.github\.io$/i.test(location.hostname);
 function srv(){ return REMOTE ? String(LS.get('server', '')).replace(/\/+$/, '') : ''; }
 function U(p){ return REMOTE ? srv() + '/' + String(p).replace(/^\//, '') : p; }
+/* GitHub 저장 모드 — PC 없이 GitHub 비공개 데이터 저장소의 CSV 에 직접 기록(gh_backend.js) */
+function GH(){ return REMOTE && !!window.GHB && GHB.configured(); }
 $('staff').value = LS.get('staff', '');
 $('staff').addEventListener('change', function(){ LS.set('staff', this.value.trim()); });
 
@@ -418,6 +421,7 @@ function NetErr(m){ var e = new Error(m || '서버에 닿지 않아요'); e.net 
 function headers(){ var h = { 'Content-Type': 'application/json' }, pin = LS.get('pin', ''); if (pin) h['X-PIN'] = pin; return h; }
 function rawApi(method, url, body){
   var ctl = window.AbortController ? new AbortController() : null, tm = ctl ? setTimeout(function(){ ctl.abort(); }, 8000) : 0;
+  if (GH()){ clearTimeout(tm); return GHB.call(method, url, body).catch(function(e){ if (e.net) throw NetErr('GitHub 에 닿지 않아요'); throw e; }); }
   if (REMOTE && !srv()){ clearTimeout(tm); return Promise.reject(Object.assign(NetErr('PC 서버 주소를 먼저 넣어 주세요'), { noServer: true })); }
   return fetch(U(url), { method: method, headers: headers(), body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: ctl ? ctl.signal : undefined })
     .catch(function(){ throw NetErr(); })
@@ -488,7 +492,7 @@ setInterval(function(){ if (Q.length) flush(); }, 15000);
 function setConn(ok, txt, cls){ var c = $('conn'); c.className = 'conn ' + (cls || (ok ? 'ok' : 'bad')); c.lastElementChild.textContent = txt; }
 function load(){
   return api('GET', 'api/state').then(function(s){
-    S.online = true; setConn(true, '연결됨');
+    S.online = true; setConn(true, GH() ? 'GitHub' : '연결됨');
     $('banner').classList.remove('on');
     LS.set('state', { items: s.items, salesRows: s.salesRows, usage: s.usage, at: Date.now() });
     ingest(s.items); S.salesRows = s.salesRows; S.usage = s.usage || null; renderQ(); if (Q.length) flush();
@@ -504,22 +508,26 @@ function load(){
     S.online = false; setConn(false, '오프라인'); renderQ();
     var b = $('banner'), cached = LS.get('state', null);
     if (e && e.pin) { b.classList.add('on'); b.innerHTML = '<b>' + esc(e.message) + '</b>'; }
+    var cfgErr = GH() && e && !e.net;
     if (cached && cached.items && cached.items.length){
       /* 핸드폰 오프라인 — 마지막으로 받아 둔 재고로 계속 일한다 */
       ingest(cached.items); S.salesRows = cached.salesRows || 0; S.usage = cached.usage || null; renderList();
       var t = new Date(cached.at);
       b.classList.add('on');
-      b.innerHTML = '<b>PC에 연결되지 않았어요 — 계속 찍어도 괜찮아요.</b><br>입고·실사는 핸드폰에 보관했다가 연결되면 자동으로 저장돼요. 재고 숫자는 ' +
+      b.innerHTML = cfgErr ? '<b>GitHub 저장소 문제:</b> ' + esc(e.message) + ' <button class="link" id="bSrv" style="font-size:14px">저장 위치 설정</button>'
+        : '<b>' + (GH() ? 'GitHub' : 'PC') + '에 연결되지 않았어요 — 계속 찍어도 괜찮아요.</b><br>입고·실사는 핸드폰에 보관했다가 연결되면 자동으로 저장돼요. 재고 숫자는 ' +
         (t.getMonth() + 1) + '/' + t.getDate() + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ' 기준이에요.';
+      if ($('bSrv')) $('bSrv').addEventListener('click', function(){ tick('tap'); openServer(); });
       return;
     }
     b.classList.add('on');
     if (REMOTE){
-      b.innerHTML = srv()
+      b.innerHTML = GH() ? (cfgErr ? '<b>GitHub 저장소 문제:</b> ' + esc(e.message) : '<b>GitHub 에 닿지 않아요.</b> 인터넷 연결을 확인해 주세요.') + ' <button class="link" id="bSrv" style="font-size:14px">저장 위치 설정</button>'
+        : srv()
         ? '<b>PC 서버에 닿지 않아요.</b> PC에서 <code>node scan_stock_serve.js --phone</code> 이 켜져 있는지, 이 아이폰에 인증서를 설치·신뢰했는지 확인해 주세요. <button class="link" id="bSrv" style="font-size:14px">PC 서버 설정</button>'
-        : '<b>처음이시죠?</b> 저장은 PC가 해요. <button class="link" id="bSrv" style="font-size:14px">PC 서버 주소 넣기</button>';
+        : '<b>처음이시죠?</b> 저장할 곳을 정해 주세요. GitHub에 바로 저장하면 PC가 꺼져 있어도 돼요. <button class="link" id="bSrv" style="font-size:14px">저장 위치 정하기</button>';
       $('bSrv').addEventListener('click', function(){ tick('tap'); openServer(); });
-      $('list').innerHTML = '<div class="empty">PC 서버에 연결되면 품목과 재고가 여기에 보여요.</div>';
+      $('list').innerHTML = '<div class="empty">저장 위치에 연결되면 품목과 재고가 여기에 보여요.</div>';
       return;
     }
     b.innerHTML = '<b>저장 서버에 연결되지 않았어요.</b> 지금은 바코드 읽기만 돼요.<br>노트북의 <code>Phase0_시트</code> 폴더에서 <code>node scan_stock_serve.js</code> 를 실행하고, 화면에 나온 주소로 열어 주세요.';
@@ -1075,10 +1083,18 @@ function openRegister(code){
 /* ══════════════ PC 서버 설정 (웹 버전) ══════════════
    아이폰은 PC 서버의 자체 인증서를 모르므로, 처음 한 번 "우리 집 CA"를 설치하고 신뢰해야 저장이 된다. */
 function openServer(){
-  var cur = srv();
-  openSheet('PC 서버', '<div class="hero"><div class="ic" style="background:var(--indigo)">⌂</div><h2>PC 서버 연결</h2>' +
-    '<div class="sub">화면은 GitHub에서 열리고, 입고·실사·폐기는 PC가 CSV에 저장해요.</div></div>' +
-    '<div class="ghead"><span>주소</span></div><div class="group"><div class="row"><input class="inl" id="sUrl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://PC주소:8790" value="' + esc(cur) + '" style="width:100%;text-align:left"></div></div>' +
+  var cur = srv(), gc = (window.GHB && GHB.cfg()) || {};
+  openSheet('저장 위치', '<div class="hero"><div class="ic" style="background:var(--indigo)">⌂</div><h2>저장 위치</h2>' +
+    '<div class="sub">입고·실사·폐기를 어디에 기록할지 정해요.</div></div>' +
+    '<div class="ghead"><b>GitHub에 저장 (PC 없이)</b><span>권장</span></div><div class="group">' +
+    '<div class="row"><div class="k">저장소</div><input class="inl" id="gRepo" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="아이디/jaego-data" value="' + esc(gc.owner ? gc.owner + '/' + gc.repo : 'peter178018-sketch/jaego-data') + '" style="width:62%"></div>' +
+    '<div class="row"><div class="k">토큰</div><input class="inl" id="gTok" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="' + (gc.token ? '저장됨 (바꿀 때만 넣기)' : 'github_pat_…') + '" style="width:62%"></div>' +
+    '<div class="row"><div class="k">토큰 만들기<small>GitHub → 새 fine-grained 토큰</small></div><button class="link" id="gNew" style="font-size:15px">열기</button></div></div>' +
+    '<div class="gfoot" style="margin:8px 4px 0">토큰 만들 때: <b>Repository access → Only select repositories → jaego-data</b>, <b>Permissions → Contents → Read and write</b>. 토큰은 이 기기에만 저장되고, 이 저장소 말고는 아무것도 못 건드려요.</div>' +
+    '<div style="margin-top:14px"><button class="btn" data-press id="gGo"><span>' + (GH() ? '다시 연결 확인' : 'GitHub 연결') + '</span><span class="ok">' + ICON_OK + '</span></button></div>' +
+    (GH() ? '<div style="text-align:center;margin-top:8px"><button class="link" id="gOff" style="font-size:14px;color:var(--red)">GitHub 연결 끊기</button></div>' : '') +
+    '<div class="diff" id="gMsg" style="margin-top:10px"></div>' +
+    '<div class="ghead" style="margin-top:28px"><span>또는 PC 서버 (PC가 켜져 있을 때)</span></div><div class="group"><div class="row"><input class="inl" id="sUrl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://PC주소:8790" value="' + esc(cur) + '" style="width:100%;text-align:left"></div></div>' +
     '<div class="gfoot" style="margin:8px 4px 0">PC 서버 창의 <b>핸드폰에서:</b> 줄에 나온 주소예요.</div>' +
     '<div class="ghead"><span>처음 한 번 — 인증서</span></div><div class="group">' +
     '<div class="row"><div class="k">① 인증서 받기<small>Safari에서 "허용" → 프로필이 다운로드돼요</small></div><button class="link" id="sCa" style="font-size:15px">받기</button></div>' +
@@ -1087,6 +1103,21 @@ function openServer(){
     '<div style="margin-top:18px"><button class="btn" data-press id="sGo"><span>연결 확인</span><span class="ok">' + ICON_OK + '</span></button></div>' +
     '<div class="diff" id="sMsg" style="margin-top:10px"></div>');
   var u = $('sUrl'), go = $('sGo'), msg = $('sMsg');
+  $('gNew').addEventListener('click', function(){ tick('tap'); window.open('https://github.com/settings/personal-access-tokens/new', '_blank'); });
+  if ($('gOff')) $('gOff').addEventListener('click', function(){ GHB.setCfg(null); LS.set('state', null); tick('tap'); showToast('GitHub 연결을 끊었어요', '토큰을 이 기기에서 지웠어요'); closeSheet(); renderSrv(); load(); });
+  $('gGo').addEventListener('click', function(){
+    var gg = $('gGo'), gm = $('gMsg');
+    var m = $('gRepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/, '').replace(/\/+$/, '').match(/^([\w.-]+)\/([\w.-]+)$/);
+    var tok = $('gTok').value.trim() || gc.token || '';
+    if (!m){ shake($('gRepo')); tick('err'); gm.style.color = 'var(--red)'; gm.textContent = '저장소는 "아이디/저장소이름" 으로 넣어 주세요'; return; }
+    if (!/^(github_pat_|ghp_|gho_)[\w]+$/.test(tok)){ shake($('gTok')); tick('err'); gm.style.color = 'var(--red)'; gm.textContent = 'GitHub 토큰(github_pat_… 으로 시작)을 넣어 주세요'; return; }
+    gg.disabled = true; gm.style.color = 'var(--label2)'; gm.textContent = 'GitHub 에 물어보는 중…';
+    GHB.test({ owner: m[1], repo: m[2], token: tok, branch: 'main' }).then(function(n){
+      tick('ok'); gg.classList.add('done'); gm.textContent = '';
+      showToast('GitHub 에 연결됐어요', m[1] + '/' + m[2] + ' · 품목 ' + n + '개');
+      setTimeout(function(){ closeSheet(); renderSrv(); load(); }, 520);
+    }).catch(function(e){ gg.disabled = false; tick('err'); shake(gg); gm.style.color = 'var(--red)'; gm.textContent = e.net ? 'GitHub 에 닿지 않아요 — 인터넷 연결을 확인해 주세요' : e.message; });
+  });
   function norm(){
     var v = u.value.trim().replace(/\s+/g, '');
     if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v;
@@ -1113,8 +1144,9 @@ function openServer(){
 function renderSrv(){
   if (!REMOTE) return;
   $('srvRow').hidden = false;
-  $('srvSub').textContent = srv() ? srv().replace(/^https:\/\//, '') : '주소를 넣어야 저장돼요';
-  $('srvBtn').textContent = srv() ? '바꾸기' : '설정';
+  var gc = window.GHB && GHB.cfg();
+  $('srvSub').textContent = GH() ? 'GitHub · ' + gc.owner + '/' + gc.repo : srv() ? 'PC 서버 · ' + srv().replace(/^https:\/\//, '') : '정해야 저장돼요';
+  $('srvBtn').textContent = GH() || srv() ? '바꾸기' : '설정';
 }
 $('srvBtn').addEventListener('click', function(){ tick('tap'); openServer(); });
 renderSrv();

@@ -1,7 +1,7 @@
 /* 스캔재고 서비스 워커 — 앱 화면만 핸드폰에 저장한다. 재고·CSV(API)는 절대 캐시하지 않는다.
    앱을 고치면 VERSION 을 올려야 핸드폰이 새 화면을 받는다. */
-const VERSION = 'scanstock-v2';
-const SHELL = ['스캔재고.html', 'itm_scan_decode.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const VERSION = 'scanstock-v3';
+const SHELL = ['스캔재고.html', 'gh_backend.js', 'itm_scan_decode.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

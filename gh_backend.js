@@ -14,7 +14,8 @@
 (function (root) {
   'use strict';
   const KEY = 'scanstock.gh';
-  const FILES = { item: '01_품목.csv', recv: '11_입고.csv', count: '13_실사.csv', waste: '16_폐기.csv', conv: '17_단위환산.csv' };
+  const FILES = { item: '01_품목.csv', recv: '11_입고.csv', count: '13_실사.csv', waste: '16_폐기.csv', conv: '17_단위환산.csv', sales: '12_사용판매.csv', recipe: '14_레시피.csv' };
+  const SL = typeof module === 'object' && module.exports ? require('./stock_logic.js') : root.StockLogic;   // 레시피·판매 소모·예측·경고 계산
   const WASTE_REASONS = ['파손', '유통기한', '변질', '조리실패', '기타'];
   let _fetch = typeof fetch === 'function' ? fetch.bind(root) : null;
   let _store = null;   // 시험용 설정 주입
@@ -133,9 +134,25 @@
       if (!t.head.length) throw httpErr(500, file + ' 헤더를 읽지 못했어요');
       const row = build(t.rows);
       if (row && row.__dup) return row;
-      const eol = eolOf(f.text);
-      const text = f.text + (f.text.length && !f.text.endsWith('\n') ? eol : '') + t.head.map(h => cell(row[h])).join(',') + eol;
+      const eol = eolOf(f.text), many = Array.isArray(row) ? row : [row];
+      const text = f.text + (f.text.length && !f.text.endsWith('\n') ? eol : '') + many.map(o => t.head.map(h => cell(o[h])).join(',')).join(eol) + eol;
       try { await save(file, text, f.sha, message(row)); return row; }
+      catch (e) { if (!e.conflict) throw e; await new Promise(r => setTimeout(r, 300 + Math.random() * 700)); }
+    }
+    throw httpErr(409, '다른 기기와 동시에 저장하느라 실패했어요 — 다시 눌러 주세요');
+  }
+
+  /** 기준표 고쳐 쓰기 — make(table) 가 새 행 목록을 돌려준다. 충돌하면 새로 읽고 다시. BOM·줄바꿈 유지. */
+  async function rewrite(key, make, message) {
+    const file = FILES[key];
+    for (let i = 0; i < 5; i++) {
+      if (i) delete cache[file];
+      const f = await load(file); const t = table(f.text);
+      if (!t.head.length) throw httpErr(500, file + ' 헤더를 읽지 못했어요');
+      const res = make(t), rows = res.rows;
+      const bom = f.text.charCodeAt(0) === 0xfeff ? '\ufeff' : '', eol = eolOf(f.text);
+      const text = bom + [t.head.join(','), ...rows.map(o => t.head.map(h => cell(o[h])).join(','))].join(eol) + eol;
+      try { await save(file, text, f.sha, typeof message === 'function' ? message(res) : message); return res; }
       catch (e) { if (!e.conflict) throw e; await new Promise(r => setTimeout(r, 300 + Math.random() * 700)); }
     }
     throw httpErr(409, '다른 기기와 동시에 저장하느라 실패했어요 — 다시 눌러 주세요');
@@ -172,7 +189,7 @@
 
   /* ───────── 재고 계산 (scan_stock_serve.js snapshot 과 같은 규칙, 판매 소모 제외) ───────── */
   async function readAll() {
-    const keys = ['item', 'recv', 'count', 'waste', 'conv'];
+    const keys = ['item', 'recv', 'count', 'waste', 'conv', 'sales', 'recipe'];
     const got = await Promise.all(keys.map(k => load(FILES[k]).then(f => table(f.text), e => { if (e.status === 404 && k !== 'item') return { head: [], rows: [] }; throw e; })));
     const o = {}; keys.forEach((k, i) => { o[k] = got[i]; }); return o;
   }
@@ -209,7 +226,7 @@
       if (!Number.isFinite(q)) continue;
       x.history.push({ t, kind: q < 0 ? 'wundo' : 'waste', no: r['폐기번호'], qty: -q, at: r['일시'], by: r['담당자'], note: r['사유'] });
     }
-    const now = Date.now();
+    const now = Date.now(), use = SL.usage(T);
     for (const x of items) {
       x.history.sort((a, b) => (b.t || 0) - (a.t || 0));
       const base = x.count ? x.count.t : -Infinity;
@@ -222,17 +239,19 @@
         if (h.kind === 'waste' || h.kind === 'wundo') x.wasteQty += -h.qty;
       }
       x.stock = r2(s);
-      if ((x.history.length || x.count) && x.stock <= 0) x.level = 'out';
+      SL.applyUsage(x, use.byId[x.id]);   // 판매 이론 소모 · 부족 판정 (PC 와 같은 규칙, 입고 대기는 0)
       const ins = x.history.filter(h => h.kind === 'in' && !undone.has(h.no));
       if (ins.length) x.lastIn = ins[0].at;
       const exps = ins.map(h => when(h.expiry, true)).filter(t => Number.isFinite(t) && t >= now - 86400000).sort((a, b) => a - b);
       if (exps.length) x.expiry = today(new Date(exps[0]));
       x.history = x.history.slice(0, 12).map(h => Object.assign({}, h, { undone: (h.kind === 'in' || h.kind === 'waste') && undone.has(h.no) }));
     }
-    return { items, salesRows: 0, recvRows: T.recv.rows.length, countRows: T.count.rows.length,
-      usage: { ok: false, note: 'GitHub 저장 모드 — 판매 소모·발주 알림은 PC에서 data_sync.js pull 후 order_suggest.js 로 봐요' } };
+    const warnings = SL.warnings(T, items);
+    return { items, salesRows: T.sales.rows.length, recvRows: T.recv.rows.length, countRows: T.count.rows.length, recipeCount: SL.parseRecipes(T.recipe).byRid.size,
+      usage: Object.assign({}, use.meta, { note: use.meta.note || '', github: true }), warnings };
   }
   async function snapshot() { return compute(await readAll()); }
+  async function tablesAndSnap() { const T = await readAll(); const s = compute(T); return { T, s }; }
   async function findItem(id) {
     const s = await snapshot(); const x = s.items.find(i => i.id === id);
     if (!x) throw httpErr(404, '01_품목에 없는 품목이에요: ' + id);
@@ -377,6 +396,46 @@
       return Object.assign({ ok: true, saved: out.length }, { items: slim(await snapshot()).items });
     },
   };
+  Object.assign(API, {
+    /* 레시피 */
+    'GET api/recipes': async () => SL.recipes(await readAll()),
+    'POST api/recipe': async b => {
+      const T = await readAll();
+      const res = await rewrite('recipe', t => SL.saveRecipe(Object.assign({}, T, { recipe: t }), b), r => (r.isNew ? '레시피 추가 ' : '레시피 고침 ') + r.rid + ' ' + String(b.menu || '').slice(0, 30));
+      return Object.assign({ ok: true, rid: res.rid, isNew: res.isNew }, SL.recipes(await readAll()));
+    },
+    'POST api/recipe/delete': async b => {
+      const T = await readAll();
+      const res = await rewrite('recipe', t => SL.deleteRecipe(Object.assign({}, T, { recipe: t }), b.rid), r => '레시피 삭제 ' + b.rid + ' ' + r.menu);
+      return Object.assign({ ok: true, menu: res.menu }, SL.recipes(await readAll()));
+    },
+    /* 판매 입력 — 12_사용판매 에 덧붙이기 */
+    'POST api/sales': async b => {
+      const T = await readAll();
+      const rows = SL.salesRows(T, b, today());
+      await append('sales', () => rows, () => '판매 ' + b.date + ' ' + rows.length + '줄');
+      return { ok: true, saved: rows.length };
+    },
+    /* 판매 한눈에 · 예측 · 재고 경고 */
+    'GET api/insight': async q => {
+      const { T, s } = await tablesAndSnap();
+      const days = Math.max(7, Math.min(90, +q.get('days') || 14));
+      return { insight: SL.insight(T, s.items, { days }), warnings: s.warnings, usage: s.usage, now: nowText() };
+    },
+    /* 품목 삭제 — 01_품목·17_단위환산 에서만 뺀다. 입고·실사·폐기 기록은 그대로(원본 불변). 레시피가 쓰면 막는다. */
+    'POST api/item/delete': async b => {
+      const id = clean(b.item_id, 9).toUpperCase();
+      const T = await readAll();
+      if (!T.item.rows.some(r => r.id === id)) throw httpErr(404, '01_품목에 없는 품목이에요: ' + id);
+      const users = SL.itemInUse(T, id);
+      if (users.length) throw httpErr(409, '레시피에서 쓰고 있어 지울 수 없어요: ' + users.join(', ') + ' — 레시피에서 먼저 빼 주세요');
+      const name = (T.item.rows.find(r => r.id === id) || {})['이름'] || id;
+      await rewrite('item', t => ({ rows: t.rows.filter(r => r.id !== id) }), '품목 삭제 ' + id + ' ' + name);
+      if (T.conv.rows.some(r => r.item_id === id)) await rewrite('conv', t => ({ rows: t.rows.filter(r => r.item_id !== id) }), '1개당 양 삭제 ' + id);
+      return { ok: true, id, name };
+    },
+  });
+
   // 새 품목: 기본단위 열 이름이 파일마다 다를 수 있어 append 직전에 맞춘다
   const _append = append;
   append = async function (key, build, message) {

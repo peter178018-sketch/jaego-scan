@@ -239,6 +239,35 @@ button,input,select{font-family:inherit;letter-spacing:inherit}
   .scanner.live .laser{animation:none}
   *{transition-duration:.01ms!important}
 }
+/* 운영 — 경고·레시피·판매·예측 */
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;font-size:12.5px;font-weight:700;display:inline-grid;place-items:center;color:var(--label2);background:var(--fill)}
+.badge:empty{display:none}
+.badge.o{color:#fff;background:var(--orange)} .badge.r{color:#fff;background:var(--red)}
+.pill{flex:0 0 auto;border:0;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);cursor:pointer;font-family:inherit}
+.pill:active{opacity:.6}
+.dim{color:var(--label2);font-weight:400;font-size:12.5px}
+.cell .t2.multi{white-space:normal;line-height:1.4}
+.note{margin:12px 4px 0;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;color:var(--label);background:color-mix(in srgb,var(--orange) 12%,transparent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tile{background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow);min-width:0}
+.tile .tl{font-size:12.5px;color:var(--label2);font-weight:500}
+.tile .tv{font-size:22px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tv small{font-size:13px;font-weight:600;color:var(--label2);margin-left:2px}
+.tile .ts{font-size:12px;color:var(--label2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chartcard{padding:10px 10px 4px}
+.chartcard svg{display:block;touch-action:pan-y}
+.readout{min-height:20px;font-size:13px;color:var(--label2);padding:0 4px 6px}
+.readout b{color:var(--label);font-weight:600}
+.ghead .key{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.ghead .key i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--blue)}
+.ghead .key i.k2{background:color-mix(in srgb,var(--blue) 26%,transparent);outline:1px dashed var(--blue);outline-offset:-1px;margin-left:6px}
+.rline{margin-bottom:10px}
+.rline .sel{flex:1;min-width:0;border:0;background:none;font-size:16px;color:var(--label);font-family:inherit;outline:0;padding:4px 0}
+.rline .rm{border:0;background:var(--fill);color:var(--label2);width:28px;height:28px;border-radius:999px;font-size:12px;cursor:pointer}
+.rline .unit{flex:0 0 auto;min-width:28px;font-size:15px;color:var(--label2)}
+.lnote{padding:0 16px 10px;font-size:12.5px;color:var(--orange);line-height:1.4}
+.addm{border:0;background:none;color:var(--blue);font-size:15px;font-weight:500;cursor:pointer;padding:0;font-family:inherit}
 </style>
 </head>
 <body>
@@ -282,6 +311,15 @@ button,input,select{font-family:inherit;letter-spacing:inherit}
     <button class="clear" id="qClear" type="button" aria-label="지우기">✕</button>
   </label>
 
+  <div class="ghead"><span>운영</span></div>
+  <div class="group" id="opsGroup">
+    <div class="cell" id="opWarn" role="button"><div class="ic" style="background:var(--orange)">!</div><div class="tx"><div class="t1">재고 경고</div><div class="t2" id="opWarnSub">살펴보는 중…</div></div><span class="badge" id="opWarnN"></span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="cell" id="opRecipe" role="button"><div class="ic" style="background:var(--green)">R</div><div class="tx"><div class="t1">레시피</div><div class="t2" id="opRecipeSub"></div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="cell" id="opSales" role="button"><div class="ic" style="background:var(--teal)">₩</div><div class="tx"><div class="t1">판매 입력</div><div class="t2" id="opSalesSub"></div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="cell" id="opInsight" role="button"><div class="ic" style="background:var(--blue)">↗</div><div class="tx"><div class="t1">판매·예측 한눈에</div><div class="t2">추이 · 메뉴 순위 · 판매 예측 · 재고 소진일</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="cell" id="xlsBtn" role="button"><div class="ic" style="background:var(--indigo)">X</div><div class="tx"><div class="t1">엑셀로 받기</div><div class="t2">요약·일별·메뉴별·예측·재고 경고·레시피·재고 현황</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+
   <div class="ghead"><span>설정</span></div>
   <div class="group">
     <div class="row" id="srvRow" hidden>
@@ -311,7 +349,7 @@ button,input,select{font-family:inherit;letter-spacing:inherit}
   </div>
 
   <div id="alertBox"></div>
-  <div class="ghead"><b>재고 현황</b><span id="sumTxt"></span></div>
+  <div class="ghead"><b>재고 현황</b><span><span id="sumTxt"></span> <button class="addm" id="addManual" type="button">＋ 직접 등록</button></span></div>
   <div class="group" id="list"><div class="empty">재고를 불러오는 중이에요…</div></div>
   <div class="gfoot" id="foot">현재고 = 최근 실사 + 그 이후 입고 − 그 이후 폐기</div>
 </div>
@@ -331,6 +369,8 @@ button,input,select{font-family:inherit;letter-spacing:inherit}
 </div>
 
 <script src="itm_scan_decode.js"></script>
+<script src="stock_logic.js"></script>
+<script src="xlsx_lite.js"></script>
 <script src="gh_backend.js"></script>
 <script>
 (function(){
@@ -496,8 +536,9 @@ function load(){
   return api('GET', 'api/state').then(function(s){
     S.online = true; setConn(true, GH() ? 'GitHub' : '연결됨');
     $('banner').classList.remove('on');
-    LS.set('state', { items: s.items, salesRows: s.salesRows, usage: s.usage, at: Date.now() });
-    ingest(s.items); S.salesRows = s.salesRows; S.usage = s.usage || null; renderQ(); if (Q.length) flush();
+    LS.set('state', { items: s.items, salesRows: s.salesRows, usage: s.usage, warnings: s.warnings, recipeCount: s.recipeCount, at: Date.now() });
+    ingest(s.items); S.salesRows = s.salesRows; S.usage = s.usage || null; S.warnings = s.warnings || []; S.recipeCount = s.recipeCount || 0; renderQ(); if (Q.length) flush();
+    if (typeof RC !== 'undefined') { RC.data = null; INS.data = null; } renderOps();
     var later = LS.get('laterBc', []).filter(function(b){ return !S.byBc[b]; }); LS.set('laterBc', later);
     if (later.length) setTimeout(function(){ if (!sOpen) showToast('나중에 등록할 바코드 ' + later.length + '개', '그 상품을 다시 찍으면 바로 등록돼요 · ' + later[0]); }, 900);
     var u = s.usage || {};
@@ -514,7 +555,7 @@ function load(){
     if (REMOTE && !GH()) cached = null;
     if (cached && cached.items && cached.items.length){
       /* 핸드폰 오프라인 — 마지막으로 받아 둔 재고로 계속 일한다 */
-      ingest(cached.items); S.salesRows = cached.salesRows || 0; S.usage = cached.usage || null; renderList();
+      ingest(cached.items); S.salesRows = cached.salesRows || 0; S.usage = cached.usage || null; S.warnings = cached.warnings || []; S.recipeCount = cached.recipeCount || 0; renderList(); renderOps();
       var t = new Date(cached.at);
       b.classList.add('on');
       b.innerHTML = cfgErr ? '<b>GitHub 저장소 문제:</b> ' + esc(e.message) + ' <button class="link" id="bSrv" style="font-size:14px">저장 위치 설정</button>'
@@ -903,8 +944,10 @@ function openItem(x){
       '<div class="diff" id="diff"></div>' +
       '<div style="margin-top:14px"><button class="btn" data-press id="go"><span>실사 저장</span><span class="ok">' + ICON_OK.replace('16', '26').replace('16', '26') + '</span></button></div>';
   }
+  html += '<div style="text-align:center;margin-top:14px"><button class="link" id="itDel" style="font-size:15px;color:var(--red)">이 품목 삭제</button></div>';
   html += '<div class="ghead"><span>최근 기록</span></div>' + histHtml(x);
   openSheet(mode === 'in' ? '입고' : mode === 'count' ? '실사' : mode === 'waste' ? '폐기' : '재고 조회', html);
+  $('itDel').addEventListener('click', function(){ tick('tap'); if (!S.online) return showToast('연결된 뒤에 지울 수 있어요', '', { err: true }); confirmDeleteItem(x); });
 
   if (S.online) api('GET', 'api/item?id=' + encodeURIComponent(x.id)).then(function(full){
     if (!sOpen) return;
@@ -1052,9 +1095,12 @@ $('perBtn').addEventListener('click', function(){ tick('tap'); openPerSheet(); }
 /* ══════════════ 새 품목 등록 시트 ══════════════ */
 function openRegister(code){
   var cats = Array.from(new Set(S.items.map(function(x){ return x.category; }).filter(Boolean)));
-  var html = '<div class="hero"><div class="ic" style="background:var(--indigo)">＋</div><h2>처음 보는 바코드예요</h2>' +
-    '<div class="sub num">' + esc(code) + (code.slice(0, 3) === '880' ? ' · 한국 상품' : '') + '</div></div>' +
+  code = String(code || ''); var manual = !code;
+  var html = (manual ? '<div class="hero"><div class="ic" style="background:var(--indigo)">＋</div><h2>품목 직접 등록</h2><div class="sub">바코드 없이도 등록할 수 있어요</div></div>'
+    : '<div class="hero"><div class="ic" style="background:var(--indigo)">＋</div><h2>처음 보는 바코드예요</h2>' +
+    '<div class="sub num">' + esc(code) + (code.slice(0, 3) === '880' ? ' · 한국 상품' : '') + '</div></div>') +
     '<div class="ghead"><span>새 품목</span></div><div class="group">' +
+    (manual ? '<div class="row"><div class="k">바코드<small>선택 · 없으면 비워 두세요</small></div><input class="inl num" id="rBc" inputmode="numeric" maxlength="40" placeholder="없음"></div>' : '') +
     '<div class="row"><div class="k">이름</div><input class="inl" id="rName" placeholder="예: 진간장(샘표)" maxlength="40"></div>' +
     '<div class="row"><div class="k">카테고리</div><input class="inl" id="rCat" list="catList" placeholder="장류" maxlength="20"></div></div>' +
     '<datalist id="catList">' + cats.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
@@ -1062,25 +1108,27 @@ function openRegister(code){
     '<div class="ghead"><span>보관 위치</span></div><div class="seg small" id="rLoc"><div class="thumb"></div><button data-v="건창고" class="on">건창고</button><button data-v="냉장">냉장</button><button data-v="냉동">냉동</button></div>' +
     '<div class="gfoot" style="margin:10px 4px 0">01_품목.csv 끝에 새 ITM 번호로 한 줄 추가돼요. 등록하면 바로 입고 화면으로 넘어가요.</div>' +
     '<div style="margin-top:18px"><button class="btn" data-press id="rGo" disabled><span>품목 등록</span><span class="ok">' + ICON_OK + '</span></button></div>';
-  openSheet('새 품목 등록', html);
+  openSheet(manual ? '직접 등록' : '새 품목 등록', html);
   var unit = segmented($('rUnit'), function(){}), loc = segmented($('rLoc'), function(){});
   var name = $('rName'), go = $('rGo');
   if (!S.online){
     /* 새 품목은 PC가 ITM 번호를 매겨야 해서 오프라인에선 못 만든다 → 바코드만 기억해 두고 연결되면 알려준다 */
     go.firstElementChild.textContent = 'PC 연결 후 등록할 수 있어요';
-    var later = LS.get('laterBc', []); if (later.indexOf(code) < 0){ later.push(code); LS.set('laterBc', later); }
+    var later = LS.get('laterBc', []); if (code && later.indexOf(code) < 0){ later.push(code); LS.set('laterBc', later); }
     $('sbody').querySelector('.gfoot').textContent = '지금은 PC에 연결되지 않아 이 바코드를 핸드폰에 메모해 뒀어요. 연결되면 "나중에 등록할 바코드"로 다시 알려 드려요.';
   }
   setTimeout(function(){ name.focus(); }, 380);
   name.addEventListener('input', function(){ go.disabled = !S.online || !name.value.trim(); });
   go.addEventListener('click', function(){
     go.disabled = true;
-    api('POST', 'api/register', { barcode: code, name: name.value.trim(), unit: unit.value, category: $('rCat').value.trim(), loc: loc.value })
+    var bc = manual ? $('rBc').value.replace(/\s/g, '') : code;
+    if (bc && S.byBc[bc]){ go.disabled = false; tick('err'); shake($('rBc') || go); return showToast('이미 등록된 바코드예요', S.byBc[bc].name + ' · ' + bc, { err: true }); }
+    api('POST', 'api/register', { barcode: bc, name: name.value.trim(), unit: unit.value, category: $('rCat').value.trim(), loc: loc.value })
       .then(function(r){
         S.items.push(r.item); ingest(S.items); renderList(); tick('ok');
         LS.set('laterBc', LS.get('laterBc', []).filter(function(b){ return b !== code; }));
         go.classList.add('done');
-        showToast(r.item.name + ' 등록 완료', r.item.id + ' · 바코드 ' + code);
+        showToast(r.item.name + ' 등록 완료', r.item.id + (bc ? ' · 바코드 ' + bc : ' · 바코드 없음'));
         setTimeout(function(){ var m = S.mode; if (m === 'look') m = 'in'; S.mode = m; openItem(S.byId[r.item.id]); }, 480);
       }).catch(function(e){ go.disabled = false; tick('err'); shake(go); showToast('등록하지 못했어요', e.message, { err: true }); });
   });
@@ -1268,6 +1316,388 @@ $('installBtn').addEventListener('click', function(){
   if (!deferredInstall) return; tick('tap');
   deferredInstall.prompt(); deferredInstall.userChoice.then(function(){ deferredInstall = null; $('installRow').hidden = true; });
 });
+
+/* ══════════════ 운영 — 재고 경고 · 레시피 · 판매 입력 · 판매·예측 · 엑셀 ══════════════
+   계산은 stock_logic.js (GitHub 모드는 gh_backend, PC 는 서버가 같은 파일로) — 화면은 받은 결과만 그린다. */
+var won = function(n){ return n == null ? '—' : Math.round(n).toLocaleString('ko-KR') + '원'; };
+var pctTxt = function(n){ return n == null ? '' : (n > 0 ? '▲ ' : n < 0 ? '▼ ' : '') + Math.abs(n).toLocaleString('ko-KR') + '%'; };
+var todayIso = function(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function renderOps(){
+  if (!$('opWarnSub')) return;
+  var w = S.warnings || [], hi = w.filter(function(x){ return x.level === 'high'; }).length;
+  $('opWarnSub').textContent = !S.online && !w.length ? '연결되면 살펴봐요' : w.length ? (hi ? '확인 필요 ' + hi + '건 · ' : '') + '애매한 재고·레시피 ' + w.length + '건' : '애매한 재고가 없어요';
+  var n = $('opWarnN'); n.textContent = w.length ? (w.length > 99 ? '99+' : w.length) : ''; n.className = 'badge' + (hi ? ' r' : w.length ? ' o' : '');
+  $('opRecipeSub').textContent = S.recipeCount ? S.recipeCount + '개 메뉴 · 판매 × 정량 = 재료 소모' : '아직 없어요 — 메뉴마다 들어가는 재료를 넣어 주세요';
+  $('opSalesSub').textContent = S.salesRows ? '12_사용판매 ' + S.salesRows + '줄 · 메뉴별 수량 넣기' : '아직 판매 기록이 없어요 — 메뉴별 수량 넣기';
+}
+['opWarn', 'opRecipe', 'opSales', 'opInsight'].forEach(function(id){
+  $(id).addEventListener('click', function(){
+    tick('tap');
+    if (!S.online && id !== 'opWarn') return showToast('연결된 뒤에 열 수 있어요', GH() ? 'GitHub 연결을 확인해 주세요' : '저장 서버 연결을 확인해 주세요', { err: true });
+    ({ opWarn: openWarnings, opRecipe: openRecipes, opSales: openSalesEntry, opInsight: openInsight })[id]();
+  });
+});
+
+/* ───── 재고 경고 (애매한 재고) — 고치는 화면으로 바로 ───── */
+var LV = { high: ['확인 필요', 'red', '!'], mid: ['살펴보기', 'orange', '?'], low: ['참고', 'teal', 'i'] };
+var FIX = { count: '실사하기', recipe: '레시피 고치기', newRecipe: '레시피 만들기', perpack: '1개당 양', waste: '폐기 기록' };
+function openWarnings(){
+  var w = S.warnings || [];
+  var html = '<div id="warnBox"><div class="hero"><div class="ic" style="background:var(--orange)">!</div><h2>재고 경고 ' + w.length + '건</h2>' +
+    '<div class="sub">숫자를 믿기 애매한 재고와 레시피를 모았어요.<br>눌러서 고치고 저장하면 목록에서 사라져요.</div></div>';
+  if (!w.length) html += '<div class="empty">지금은 애매한 재고가 없어요.<br>입고·실사·판매가 쌓이면 다시 살펴볼게요.</div>';
+  ['high', 'mid', 'low'].forEach(function(lv){
+    var g = []; w.forEach(function(x, i){ if (x.level === lv) g.push([x, i]); }); if (!g.length) return;
+    html += '<div class="ghead"><span>' + LV[lv][0] + ' ' + g.length + '</span></div><div class="group">' + g.map(function(p){
+      var x = p[0];
+      return '<div class="cell plain wcell"><div class="ic" style="background:var(--' + LV[lv][1] + ')" aria-label="' + LV[lv][0] + '">' + LV[lv][2] + '</div>' +
+        '<div class="tx"><div class="t1">' + esc(x.name) + (x.id && x.id !== x.name && /^ITM-/.test(x.id) ? ' <small class="dim">' + esc(x.id) + '</small>' : '') + '</div><div class="t2 multi">' + esc(x.msg) + '</div></div>' +
+        (FIX[x.fix] ? '<button class="pill" data-w="' + p[1] + '">' + FIX[x.fix] + '</button>' : '') + '</div>';
+    }).join('') + '</div>';
+  });
+  html += '<div class="gfoot">기준: 실사 없음·마이너스·실사 14일 지남·레시피 단위가 품목과 다름·수율% 빈칸·1개당 양 없음·유통기한 지남·레시피 없는 판매 메뉴.</div></div>';
+  openSheet('재고 경고', html);
+  $('warnBox').addEventListener('click', function(e){
+    var b = e.target.closest('[data-w]'); if (!b) return;
+    tick('tap'); fixWarning(w[+b.getAttribute('data-w')]);
+  });
+}
+function fixWarning(x){
+  if (!x) return;
+  if (x.fix === 'count' || x.fix === 'waste'){
+    var it = S.byId[x.id]; if (!it) return showToast('목록에 없는 품목이에요', x.id, { err: true });
+    modeSeg.set(x.fix); S.mode = x.fix; return openItem(it);
+  }
+  if (x.fix === 'perpack') return openPerSheet();
+  if (x.fix === 'newRecipe') return withRecipes(function(){ openRecipeEdit(null, x.id); });
+  if (x.fix === 'recipe') return withRecipes(function(d){
+    var r = d.recipes.filter(function(r){ return r.rid === x.id || r.lines.some(function(l){ return l.target === x.id; }); });
+    if (r.length === 1) openRecipeEdit(r[0]); else renderRecipes(d, x.id);
+  });
+}
+
+/* ───── 레시피 ───── */
+var RC = { data: null };
+function loadRecipes(){ return api('GET', 'api/recipes').then(function(d){ RC.data = d; S.recipeCount = d.recipes.length; renderOps(); return d; }); }
+function withRecipes(fn){
+  if (RC.data) return fn(RC.data);
+  if (!sOpen) openSheet('레시피', '<div class="empty">레시피를 불러오는 중이에요…</div>');
+  loadRecipes().then(fn, function(e){ showToast('레시피를 불러오지 못했어요', e.message, { err: true }); });
+}
+function openRecipes(){
+  openSheet('레시피', '<div class="empty">레시피를 불러오는 중이에요…</div>');
+  loadRecipes().then(function(d){ renderRecipes(d); }, function(e){ if (sOpen) $('sbody').innerHTML = '<div class="empty">레시피를 불러오지 못했어요<br>' + esc(e.message) + '</div>'; });
+}
+function renderRecipes(d, focusItem){
+  var html = '<div id="recBox"><button class="btn" data-press id="recNew" style="margin:2px 0 4px"><span>＋ 새 레시피</span></button>';
+  if (d.unmatchedMenus.length) html += '<div class="ghead"><span>레시피가 없는 판매 메뉴 ' + d.unmatchedMenus.length + '</span><span>재료 소모가 안 빠져요</span></div><div class="group">' +
+    d.unmatchedMenus.map(function(m){ return '<div class="cell plain"><div class="tx"><div class="t1">' + esc(m.menu) + '</div><div class="t2">판매 ' + fmt(m.qty) + '개 기록됨</div></div><button class="pill" data-new="' + esc(m.menu) + '">만들기</button></div>'; }).join('') + '</div>';
+  var list = d.recipes.slice().sort(function(a, b){ return (b.active - a.active) || (b.sold - a.sold) || String(a.menu).localeCompare(String(b.menu)); });
+  if (focusItem) list.sort(function(a, b){ var fa = a.lines.some(function(l){ return l.target === focusItem; }), fb = b.lines.some(function(l){ return l.target === focusItem; }); return fb - fa; });
+  html += '<div class="ghead"><span>메뉴 ' + list.length + '</span><span>정량은 1인분 기준</span></div>';
+  html += list.length ? '<div class="group">' + list.map(function(r){
+    var sub = ['재료 ' + r.lines.length + '개', r.price ? won(r.price) : '', r.costRate != null ? '원가율 ' + r.costRate + '%' + (r.costKnown ? '' : '+') : '', r.sold ? '판매 ' + fmt(r.sold) + '개' : ''].filter(Boolean).join(' · ');
+    return '<div class="cell" data-rid="' + esc(r.rid) + '"><div class="ic" style="background:' + colorOf({ name: r.menu }) + '">' + esc((r.menu || '?').charAt(0)) + '</div>' +
+      '<div class="tx"><div class="t1">' + esc(r.menu) + (r.active ? '' : ' <span class="tag n">판매 안 함</span>') + (r.warn ? ' <span class="tag o">확인</span>' : '') + '</div><div class="t2">' + esc(sub) + '</div></div>' +
+      '<svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+  }).join('') + '</div>' : '<div class="group"><div class="empty">아직 레시피가 없어요.<br>＋ 새 레시피로 메뉴와 들어가는 재료를 넣어 주세요.<br><small>판매가 들어오면 판매 수량 × 정량만큼 재고에서 빠져요.</small></div></div>';
+  html += '<div class="gfoot">14_레시피에 메뉴마다 재료 한 줄씩 저장돼요. 원가율 = 최근 입고 단가 × 정량 ÷ 판매가 (단가 없는 재료가 있으면 +).</div></div>';
+  if (!sOpen) openSheet('레시피', html); else { $('sTitle').textContent = '레시피'; $('sbody').innerHTML = html; $('sbody').scrollTop = 0; }
+  $('recBox').addEventListener('click', function(e){
+    var c = e.target.closest('[data-rid]'), n = e.target.closest('[data-new]');
+    if (e.target.closest('#recNew')){ tick('tap'); return openRecipeEdit(null); }
+    if (n){ tick('tap'); return openRecipeEdit(null, n.getAttribute('data-new')); }
+    if (c){ tick('tap'); openRecipeEdit(d.recipes.filter(function(r){ return r.rid === c.getAttribute('data-rid'); })[0]); }
+  });
+}
+function openRecipeEdit(r, presetMenu){
+  var d = RC.data; if (!d) return withRecipes(function(){ openRecipeEdit(r, presetMenu); });
+  var lines = r ? r.lines.map(function(l){ return { target: l.target, qty: l.qty == null ? '' : l.qty, unit: l.unit, apply: l.apply, warn: l.warn }; }) : [{ target: '', qty: '', unit: '', apply: false }];
+  var items = d.items.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+  var subs = d.recipes.filter(function(x){ return !r || x.rid !== r.rid; });
+  var unitOf = function(t){ var it = items.filter(function(i){ return i.id === t; })[0]; return it ? it.unit : /^REC-/i.test(t) ? '인분' : ''; };
+  var html = '<div id="rcBox"><div class="ghead"><span>메뉴</span>' + (r ? '<span>' + esc(r.rid) + '</span>' : '') + '</div><div class="group">' +
+    '<div class="row"><div class="k">이름</div><input class="inl" id="rcMenu" maxlength="40" placeholder="POS 메뉴명과 똑같이" value="' + esc(r ? r.menu : presetMenu || '') + '" style="width:62%"></div>' +
+    '<div class="row"><div class="k">판매가</div><input class="inl num" id="rcPrice" inputmode="numeric" placeholder="원" value="' + esc(r && r.price != null ? r.price : '') + '"></div>' +
+    '<div class="row"><div class="k">1인분 중량<small>선택 · g</small></div><input class="inl num" id="rcPortion" inputmode="decimal" placeholder="g" value="' + esc(r && r.portion != null ? r.portion : '') + '"></div>' +
+    '<div class="row"><div class="k">판매 중<small>끄면 판매 입력 목록에서 빠져요</small></div><button class="sw' + (!r || r.active ? ' on' : '') + '" id="rcActive" role="switch"><span class="knob"></span></button></div></div>' +
+    '<div class="ghead"><span>재료 — 1인분에 들어가는 양</span></div><div id="rcLines"></div>' +
+    '<button class="btn tint" data-press id="rcAdd" style="height:44px"><span>＋ 재료 추가</span></button>' +
+    '<div class="ghead"><span>메모 (선택)</span></div><div class="group">' +
+    '<div class="row"><div class="k">특성</div><input class="inl" id="rcTrait" maxlength="40" placeholder="매운맛·한식" value="' + esc(r ? r.trait : '') + '" style="width:62%"></div>' +
+    '<div class="row"><div class="k">조리법</div><input class="inl" id="rcMethod" maxlength="200" placeholder="손질 / 볶기 / 담기" value="' + esc(r ? r.method : '') + '" style="width:62%"></div></div>' +
+    '<div class="diff" id="rcMsg" style="margin-top:10px"></div>' +
+    '<div style="margin-top:12px"><button class="btn" data-press id="rcSave"><span>' + (r ? '레시피 저장' : '레시피 등록') + '</span><span class="ok">' + ICON_OK + '</span></button></div>' +
+    (r ? '<div style="text-align:center;margin-top:10px"><button class="link" id="rcDel" style="font-size:15px;color:var(--red)">이 레시피 삭제</button></div>' : '') +
+    '<div class="gfoot" style="margin-top:12px">정량 단위는 품목의 기본단위를 따라가요. 수율 적용을 켜면 정량 ÷ (수율% ÷ 100) 만큼 재고에서 빠져요(손질로 줄어드는 양). 반조리(소스 등)는 다른 레시피를 재료로 넣으면 돼요.</div></div>';
+  openSheet(r ? '레시피 고치기' : '새 레시피', html);
+  var act = true;
+  iosSwitch($('rcActive'), !r || r.active, function(v){ act = v; }); act = !r || r.active;
+  function opt(sel){
+    return '<option value="">재료 고르기…</option><optgroup label="품목">' + items.map(function(i){ return '<option value="' + esc(i.id) + '"' + (i.id === sel ? ' selected' : '') + '>' + esc(i.name) + ' (' + esc(i.unit || '?') + ')</option>'; }).join('') + '</optgroup>' +
+      (subs.length ? '<optgroup label="반조리·다른 레시피">' + subs.map(function(x){ return '<option value="' + esc(x.rid) + '"' + (x.rid === sel ? ' selected' : '') + '>' + esc(x.menu) + '</option>'; }).join('') + '</optgroup>' : '') +
+      (sel && !items.some(function(i){ return i.id === sel; }) && !subs.some(function(x){ return x.rid === sel; }) ? '<option value="' + esc(sel) + '" selected>' + esc(sel) + ' (품목표에 없음)</option>' : '');
+  }
+  function paintLines(){
+    $('rcLines').innerHTML = lines.map(function(l, i){
+      var u = unitOf(l.target), it = items.filter(function(x){ return x.id === l.target; })[0];
+      var note = l.unit && u && u !== '인분' && l.unit !== u ? '<div class="lnote">레시피에 ' + esc(l.unit) + ' 로 적혀 있었어요 → ' + esc(u) + ' 기준으로 저장돼요. 정량을 ' + esc(u) + '로 고쳐 주세요.</div>' : '';
+      return '<div class="group rline" data-i="' + i + '">' +
+        '<div class="row"><select class="sel" data-k="target" aria-label="재료">' + opt(l.target) + '</select><button class="rm" data-rm="' + i + '" aria-label="재료 빼기">✕</button></div>' +
+        '<div class="row"><div class="k">정량</div><input class="inl num" data-k="qty" inputmode="decimal" placeholder="0" value="' + esc(l.qty) + '" style="width:40%"><span class="unit">' + esc(u || '') + '</span></div>' +
+        (it ? '<div class="row"><div class="k">수율 적용<small>' + (it.yieldPct ? '품목 수율 ' + it.yieldPct + '%' : '품목 수율% 비어 있음 → 100%') + '</small></div><button class="sw' + (l.apply ? ' on' : '') + '" data-sw="' + i + '" role="switch"><span class="knob"></span></button></div>' : '') +
+        note + '</div>';
+    }).join('');
+    [].forEach.call($('rcLines').querySelectorAll('[data-sw]'), function(el){ var i = +el.getAttribute('data-sw'); iosSwitch(el, !!lines[i].apply, function(v){ lines[i].apply = v; }); });
+  }
+  paintLines();
+  $('rcLines').addEventListener('change', function(e){ var row = e.target.closest('.rline'); if (!row) return; var i = +row.getAttribute('data-i'); if (e.target.getAttribute('data-k') === 'target'){ lines[i].target = e.target.value; lines[i].unit = ''; paintLines(); } });
+  $('rcLines').addEventListener('input', function(e){ var row = e.target.closest('.rline'); if (!row) return; if (e.target.getAttribute('data-k') === 'qty') lines[+row.getAttribute('data-i')].qty = e.target.value; });
+  $('rcLines').addEventListener('click', function(e){ var b = e.target.closest('[data-rm]'); if (!b) return; tick('tap'); lines.splice(+b.getAttribute('data-rm'), 1); if (!lines.length) lines.push({ target: '', qty: '', unit: '', apply: false }); paintLines(); });
+  $('rcAdd').addEventListener('click', function(){ tick('tap'); lines.push({ target: '', qty: '', unit: '', apply: false }); paintLines(); var s = $('rcLines').lastElementChild.querySelector('select'); if (s) s.focus(); });
+  var msg = $('rcMsg'), go = $('rcSave');
+  go.addEventListener('click', function(){
+    var use = lines.filter(function(l){ return l.target || String(l.qty).trim(); });
+    var body = { rid: r ? r.rid : '', menu: $('rcMenu').value.trim(), price: $('rcPrice').value.replace(/[,\s원]/g, ''), portion: $('rcPortion').value.trim(), active: act ? 'Y' : 'N',
+      trait: $('rcTrait').value.trim(), method: $('rcMethod').value.trim(),
+      lines: use.map(function(l){ var u = unitOf(l.target); return { target: l.target, qty: String(l.qty).replace(/,/g, ''), unit: u === '인분' ? '개' : u, apply: !!l.apply }; }) };
+    if (!body.menu){ shake($('rcMenu')); tick('err'); msg.style.color = 'var(--red)'; msg.textContent = '메뉴 이름을 넣어 주세요'; return; }
+    if (use.some(function(l){ return !l.target; })){ tick('err'); msg.style.color = 'var(--red)'; msg.textContent = '재료를 고르지 않은 줄이 있어요'; return; }
+    go.disabled = true; msg.style.color = 'var(--label2)'; msg.textContent = '저장하는 중…';
+    api('POST', 'api/recipe', body).then(function(res){
+      RC.data = res; S.recipeCount = res.recipes.length; tick('ok'); go.classList.add('done'); msg.textContent = '';
+      showToast((res.isNew ? '레시피 등록 · ' : '레시피 저장 · ') + body.menu, res.rid + ' · 재료 ' + body.lines.length + '개 — 판매 소모에 바로 반영돼요');
+      load(); setTimeout(function(){ renderRecipes(res); }, 520);
+    }).catch(function(e){ go.disabled = false; tick('err'); shake(go); msg.style.color = 'var(--red)'; msg.textContent = e.message; });
+  });
+  if ($('rcDel')){
+    var armed = 0;
+    $('rcDel').addEventListener('click', function(){
+      var b = $('rcDel');
+      if (!armed){ armed = setTimeout(function(){ armed = 0; if ($('rcDel')) $('rcDel').textContent = '이 레시피 삭제'; }, 3000); tick('tap'); b.textContent = '한 번 더 누르면 삭제돼요'; return; }
+      clearTimeout(armed); armed = 0; b.disabled = true;
+      api('POST', 'api/recipe/delete', { rid: r.rid }).then(function(res){
+        RC.data = res; S.recipeCount = res.recipes.length; tick('ok');
+        showToast('레시피를 지웠어요', r.menu + ' · GitHub·백업에 이전 내용이 남아요'); load(); renderRecipes(res);
+      }).catch(function(e){ b.disabled = false; b.textContent = '이 레시피 삭제'; tick('err'); showToast('지우지 못했어요', e.message, { err: true }); });
+    });
+  }
+}
+
+/* ───── 판매 입력 — 12_사용판매 ───── */
+function openSalesEntry(){
+  withRecipes(function(d){
+    var menus = [], seen = {};
+    d.recipes.filter(function(r){ return r.active; }).forEach(function(r){ if (!seen[r.menu]){ seen[r.menu] = 1; menus.push({ menu: r.menu, price: r.price }); } });
+    d.unmatchedMenus.forEach(function(m){ if (!seen[m.menu]){ seen[m.menu] = 1; menus.push({ menu: m.menu, price: null, nr: true }); } });
+    var html = '<div id="slBox"><div class="group"><div class="row"><div class="k">날짜</div><input class="inl" type="date" id="slDate" value="' + todayIso() + '" max="' + todayIso() + '" style="width:auto"></div></div>' +
+      '<div class="ghead"><span>채널</span></div><div class="seg small" id="slCh"><div class="thumb"></div><button data-v="홀" class="on">홀</button><button data-v="배달">배달</button><button data-v="포장">포장</button><button data-v="예약">예약</button></div>' +
+      '<div class="ghead"><span>구분</span></div><div class="seg small" id="slKind"><div class="thumb"></div><button data-v="정상" class="on">정상</button><button data-v="서비스">서비스</button><button data-v="직원식">직원식</button><button data-v="시식">시식</button><button data-v="취소">취소</button></div>' +
+      '<div class="ghead"><span>메뉴별 수량</span><span>금액은 판매가 × 수량</span></div><div class="group" id="slList">' +
+      (menus.length ? menus.map(function(m, i){ return '<div class="row"><div class="k">' + esc(m.menu) + '<small>' + (m.price ? won(m.price) : m.nr ? '레시피 없음 — 소모 안 빠짐' : '판매가 없음') + '</small></div><input class="inl num sq" data-i="' + i + '" inputmode="numeric" placeholder="0" style="width:26%"></div>'; }).join('') : '<div class="empty" style="padding:18px">레시피가 없어 메뉴 목록이 비었어요.<br>아래에 메뉴 이름을 직접 넣거나, 레시피를 먼저 만들어 주세요.</div>') +
+      '<div class="row"><input class="inl" id="slOther" maxlength="40" placeholder="다른 메뉴 이름" style="text-align:left;width:60%"><input class="inl num" id="slOtherQ" inputmode="numeric" placeholder="0" style="width:26%"></div></div>' +
+      '<div class="calc" id="slSum"></div>' +
+      '<div style="margin-top:14px"><button class="btn" data-press id="slGo" disabled><span>판매 저장</span><span class="ok">' + ICON_OK + '</span></button></div>' +
+      '<div class="gfoot" style="margin-top:12px">한 메뉴·한 채널이 한 줄로 12_사용판매에 쌓여요. 취소는 소모에서 빠지고, 서비스·직원식·시식은 재료를 썼으니 소모에 들어가요. POS 엑셀이 있으면 PC에서 <code>pos_import.js</code>로 한꺼번에 넣는 게 빨라요.</div></div>';
+    openSheet('판매 입력', html);
+    var ch = segmented($('slCh'), function(){}), kind = segmented($('slKind'), function(){ sum(); });
+    function rows(){
+      var out = [];
+      [].forEach.call($('slList').querySelectorAll('.sq'), function(el){ var q = +el.value.replace(/,/g, ''); if (q > 0){ var m = menus[+el.getAttribute('data-i')]; out.push({ menu: m.menu, qty: q, amount: m.price && kind.value === '정상' ? m.price * q : '' }); } });
+      var on = $('slOther').value.trim(), oq = +$('slOtherQ').value.replace(/,/g, '');
+      if (on && oq > 0) out.push({ menu: on, qty: oq, amount: '' });
+      return out;
+    }
+    function sum(){
+      var r = rows(), q = r.reduce(function(a, x){ return a + x.qty; }, 0), a = r.reduce(function(s, x){ return s + (+x.amount || 0); }, 0);
+      $('slSum').textContent = r.length ? r.length + '개 메뉴 · ' + fmt(q) + '개' + (a ? ' · ' + won(a) : '') : '';
+      $('slGo').disabled = !r.length;
+    }
+    $('slBox').addEventListener('input', sum);
+    $('slGo').addEventListener('click', function(){
+      var go = $('slGo'), body = { date: $('slDate').value, channel: ch.value, kind: kind.value, rows: rows() };
+      go.disabled = true;
+      api('POST', 'api/sales', body).then(function(res){
+        tick('ok'); go.classList.add('done');
+        showToast('판매 ' + res.saved + '줄 저장', md(body.date) + ' · ' + body.channel + ' · ' + body.kind + ' — 재료 소모에 반영돼요');
+        INS.data = null; load(); setTimeout(function(){ closeSheet(); }, 600);
+      }).catch(function(e){ go.disabled = false; tick('err'); shake(go); showToast('저장하지 못했어요', e.message, { err: true }); });
+    });
+  });
+}
+
+/* ───── 판매·예측 한눈에 ───── */
+var INS = { days: 14, data: null };
+function openInsight(){
+  openSheet('판매·예측', '<div class="empty">판매 기록을 모으는 중이에요…</div>');
+  fetchInsight();
+}
+function fetchInsight(){
+  return api('GET', 'api/insight?days=' + INS.days).then(function(d){
+    INS.data = d; S.warnings = d.warnings || S.warnings; renderOps();
+    if (sOpen && $('sTitle').textContent === '판매·예측') renderInsight(d);
+    return d;
+  }).catch(function(e){ if (sOpen && $('sTitle').textContent === '판매·예측') $('sbody').innerHTML = '<div class="empty">판매 기록을 불러오지 못했어요<br>' + esc(e.message) + '</div>'; throw e; });
+}
+function niceStep(raw){ var p = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-9)))), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+function barPath(x, y, w, h, base){ var r = Math.min(4, w / 2, h); return h <= 0 ? '' : 'M' + x + ',' + base + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + base + 'Z'; }
+/* 막대 그래프 — 한 계열(판매), 예측 칸은 같은 색을 옅게 + 점선. 누르면 위 읽기 줄에 숫자 */
+function colChart(box, pts, opt){
+  opt = opt || {};
+  var W = Math.max(260, box.clientWidth || 320), H = opt.h || 168, pl = 36, pr = 4, pt = 8, pb = 22, n = pts.length;
+  var max = Math.max.apply(null, pts.map(function(p){ return p.v || 0; }).concat([1]));
+  var step = niceStep(max / 3), top = Math.ceil(max / step) * step, ih = H - pt - pb, base = pt + ih;
+  var slot = (W - pl - pr) / n, bw = Math.max(3, Math.min(26, slot - 2));
+  var y = function(v){ return base - (v / top) * ih; };
+  var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opt.label || '') + '">';
+  for (var t = 0; t <= top + 1e-9; t += step){ var yy = y(t).toFixed(1); s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--sep)" stroke-width="' + (t ? .5 : 1) + '"/><text x="' + (pl - 6) + '" y="' + (+yy + 3.5) + '" text-anchor="end" font-size="10.5" fill="var(--label2)">' + (t >= 10000 ? (t / 10000) + '만' : t.toLocaleString('ko-KR')) + '</text>'; }
+  var every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor((W - pl) / 40))));
+  pts.forEach(function(p, i){
+    var x = pl + i * slot + (slot - bw) / 2, v = p.v || 0, yy = y(v);
+    s += '<path class="bar' + (p.f ? ' fc' : '') + '" data-i="' + i + '" d="' + barPath(+x.toFixed(1), +yy.toFixed(1), +bw.toFixed(1), +(base - yy).toFixed(1), base) + '" fill="var(--blue)"' + (p.f ? ' fill-opacity=".26" stroke="var(--blue)" stroke-width="1" stroke-dasharray="3 2"' : '') + '/>';
+    if (i % every === 0 || i === n - 1 && n - 1 - i < every) var lx = x + bw / 2, edge = lx + 16 > W - pr; s += '<text x="' + (edge ? W - pr : lx).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (edge ? 'end' : 'middle') + '" font-size="10.5" fill="var(--label2)">' + esc(p.label) + '</text>';
+  });
+  pts.forEach(function(p, i){ s += '<rect class="hit" data-i="' + i + '" x="' + (pl + i * slot).toFixed(1) + '" y="0" width="' + slot.toFixed(1) + '" height="' + H + '" fill="transparent"/>'; });
+  box.innerHTML = s + '</svg>';
+  var tip = opt.tip, svg = box.firstChild, cur = -1;
+  function show(i){
+    if (i === cur) return; cur = i;
+    [].forEach.call(svg.querySelectorAll('.bar'), function(b){ b.style.opacity = i < 0 || +b.getAttribute('data-i') === i ? '' : '.45'; });
+    if (tip) tip.innerHTML = i < 0 ? opt.idle || '' : pts[i].tip;
+  }
+  function at(e){ var r = svg.getBoundingClientRect(), i = Math.floor((e.clientX - r.left - pl) / slot); return i >= 0 && i < n ? i : -1; }
+  svg.addEventListener('pointermove', function(e){ show(at(e)); });
+  svg.addEventListener('pointerdown', function(e){ show(at(e)); tick('tap'); });
+  svg.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') show(-1); });
+  if (tip) tip.innerHTML = opt.idle || '';
+}
+function renderInsight(d){
+  var I = d.insight, k = I.kpi;
+  var html = '<div id="insBox"><div class="seg small" id="insDays"><div class="thumb"></div>' + [7, 14, 30].map(function(n){ return '<button data-v="' + n + '"' + (n === INS.days ? ' class="on"' : '') + '>' + n + '일</button>'; }).join('') + '</div>';
+  if (!I.hasSales){
+    html += '<div class="group" style="margin-top:14px"><div class="empty">아직 판매 기록이 없어요.<br>판매를 넣으면 추이·예측·재고 소진일이 여기 보여요.' +
+      (I.hasRecipes ? '' : '<br><small>재료 소모까지 보려면 레시피도 필요해요.</small>') + '</div></div>' +
+      '<div class="two" style="margin-top:12px"><button class="btn tint" data-press id="insGoSales"><span>판매 입력</span></button><button class="btn tint" data-press id="insGoRec"><span>레시피</span></button></div>';
+  } else {
+    html += '<div class="tiles">' +
+      tile('판매 수량', fmt(k.qty) + '<small>개</small>', k.change != null ? pctTxt(k.change) + ' 직전 ' + I.range + '일보다' : '하루 ' + fmt(k.perDay) + '개') +
+      tile('매출', k.amount ? won(k.amount) : '—', k.amountChange != null ? pctTxt(k.amountChange) + ' 직전 ' + I.range + '일보다' : k.amount ? '하루 ' + won(k.amountPerDay) : '금액이 적힌 판매가 없어요') +
+      tile('다음 7일 예상', fmt(I.forecast.days.slice(0, 7).reduce(function(a, x){ return a + x.qty; }, 0)) + '<small>개</small>', won(I.forecast.days.slice(0, 7).reduce(function(a, x){ return a + x.amount; }, 0)) + ' 예상') +
+      tile('예측 정확도', k.accuracy != null ? k.accuracy + '<small>%</small>' : '—', k.accuracy != null ? '최근 7일을 맞혀 본 결과' : '판매가 21일 이상 쌓이면 보여요') + '</div>';
+    if (k.staleDays > 1) html += '<div class="note">마지막 판매 기록이 ' + k.staleDays + '일 전(' + md(I.lastDay) + ')이에요. 그 뒤 날짜는 예측으로 채웠어요 — 판매를 넣으면 더 정확해져요.</div>';
+    html += '<div class="ghead"><span>일별 판매 · 예측</span><span class="key"><i class="k1"></i>판매 <i class="k2"></i>예측</span></div><div class="group chartcard"><div class="readout" id="insTip"></div><div id="insChart"></div></div>';
+    var mx = Math.max.apply(null, I.menus.map(function(m){ return m.qty; }).concat([1]));
+    html += '<div class="ghead"><span>메뉴별 판매 — 최근 ' + I.spanDays + '일</span><span>다음 7일 예상</span></div><div class="group">' + I.menus.slice(0, 30).map(function(m){
+      var f = I.forecast.menus.filter(function(x){ return x.menu === m.menu; })[0];
+      return '<div class="cell plain"><div class="tx"><div class="t1">' + esc(m.menu) + (m.noRecipe ? ' <span class="tag o">레시피 없음</span>' : '') + '</div>' +
+        '<div class="t2">' + fmt(m.qty) + '개 · ' + m.share + '%' + (m.amount ? ' · ' + won(m.amount) : '') + (m.change != null ? ' · ' + pctTxt(m.change) : '') + '</div>' +
+        '<div class="meter"><i style="background:var(--blue);transform:scaleX(' + Math.max(.02, m.qty / mx).toFixed(3) + ')"></i></div></div>' +
+        '<div class="val"><div class="v1">' + fmt(f ? f.byDay.slice(0, 7).reduce(function(a, b){ return a + b; }, 0) : 0) + '<small>개</small></div></div></div>';
+    }).join('') + '</div>';
+    html += '<div class="ghead"><span>요일별 평균 판매</span><span>' + md(I.firstDay) + '~' + md(I.lastDay) + '</span></div><div class="group chartcard"><div class="readout" id="wdTip"></div><div id="wdChart"></div></div>';
+    html += '<div class="ghead"><span>판매 예측</span><span>수량 · 매출</span></div><div class="group">' + I.forecast.days.map(function(x){
+      return '<div class="row"><div class="k">' + md(x.d) + ' <small style="display:inline">(' + x.wd + ')' + (x.d === todayIso() ? ' 오늘' : x.d < todayIso() ? ' 지난 날 · 판매 미입력' : '') + '</small></div><div class="num" style="font-weight:600">' + fmt(x.qty) + '개</div><div class="num dim" style="width:96px;text-align:right">' + (x.amount ? won(x.amount) : '—') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  var st = I.stock || [];
+  html += '<div class="ghead"><span>재고 예측 — 앞으로 ' + (I.forecast && I.forecast.days.length || 7) + '일</span><span>소진 예상</span></div><div class="group">' + (st.length ? st.map(function(x){
+    var lim = (I.forecast && I.forecast.days.length) || 7, dl = x.daysLeft;
+    var lv = x.stock <= 0 ? 'out' : x.outDate ? (dl != null && dl <= 2 ? 'soon' : 'week') : x.lowDate ? 'low' : 'ok';
+    var lab = { out: ['재고 없음', 'red', '!'], soon: [md(x.outDate) + ' 소진', 'red', '!'], week: [md(x.outDate) + ' 소진', 'orange', '!'], low: [md(x.lowDate) + ' 안전재고 아래', 'orange', '▾'], ok: [x.perDay > 0 ? lim + '일 넘게 충분' : '쓰는 메뉴 판매 없음', x.perDay > 0 ? 'green' : 'teal', x.perDay > 0 ? '✓' : '–'] }[lv];
+    var pct = dl == null ? 1 : Math.max(.02, Math.min(1, dl / lim));
+    return '<div class="cell plain"><div class="ic" style="background:var(--' + lab[1] + ')" aria-hidden="true">' + lab[2] + '</div><div class="tx"><div class="t1">' + esc(x.name) + (x.mismatch ? ' <span class="tag o">단위 불일치</span>' : '') + '</div>' +
+      '<div class="t2">지금 ' + fmt(x.stock) + x.unit + (x.perDay > 0 ? ' · 하루 ' + fmt(x.perDay) + x.unit + ' 예상' + (dl != null ? ' · 약 ' + fmt(dl) + '일분' : '') : '') + '</div>' +
+      '<div class="meter"><i style="background:var(--' + lab[1] + ');transform:scaleX(' + pct.toFixed(3) + ')"></i></div></div>' +
+      '<div class="val"><div class="v2" style="font-size:12.5px;color:var(--label)">' + esc(lab[0]) + '</div></div></div>';
+  }).join('') : '<div class="empty" style="padding:20px">레시피가 있는 메뉴의 판매가 쌓이면 재료별 소진일을 예측해요.</div>') + '</div>';
+  html += '<button class="btn" data-press id="insXls" style="margin-top:18px"><span>엑셀로 받기</span><span class="ok">' + ICON_OK + '</span></button>' +
+    '<div class="gfoot" style="margin-top:10px">예측 방법: ' + esc(I.method) + '. 재고 예측 = 지금 재고 − 날짜별 예상 판매 × 레시피 정량 (마지막 판매일 다음 날부터). 행사·날씨·휴무는 반영하지 않아요.</div></div>';
+  var keepScroll = $('sbody').scrollTop;
+  $('sbody').innerHTML = html; $('sbody').scrollTop = keepScroll;
+  segmented($('insDays'), function(v){ INS.days = +v; $('insTip') && ($('insTip').textContent = '불러오는 중…'); fetchInsight().catch(function(){}); });
+  if ($('insGoSales')) $('insGoSales').addEventListener('click', function(){ tick('tap'); openSalesEntry(); });
+  if ($('insGoRec')) $('insGoRec').addEventListener('click', function(){ tick('tap'); openRecipes(); });
+  $('insXls').addEventListener('click', function(){ tick('tap'); exportXlsx($('insXls')); });
+  if (I.hasSales){
+    var pts = I.daily.map(function(x){ return { label: md(x.d), v: x.qty, tip: '<b>' + md(x.d) + ' (' + x.wd + ')</b> 판매 ' + fmt(x.qty) + '개' + (x.amount ? ' · ' + won(x.amount) : '') }; })
+      .concat(I.forecast.days.map(function(x){ return { label: md(x.d), v: x.qty, f: true, tip: '<b>' + md(x.d) + ' (' + x.wd + ')</b> 예상 ' + fmt(x.qty) + '개' + (x.amount ? ' · ' + won(x.amount) : '') }; }));
+    var tot = I.daily.reduce(function(a, x){ return a + x.qty; }, 0);
+    colChart($('insChart'), pts, { label: '일별 판매와 예측', tip: $('insTip'), idle: '막대를 누르면 날짜별 숫자가 보여요 · 최근 ' + I.spanDays + '일 ' + fmt(tot) + '개' });
+    colChart($('wdChart'), I.weekday.map(function(w){ return { label: w.wd, v: w.avg || 0, tip: '<b>' + w.wd + '요일</b> 평균 ' + (w.avg == null ? '기록 없음' : fmt(w.avg) + '개') + ' · ' + w.n + '일 기준' }; }), { h: 130, label: '요일별 평균 판매', tip: $('wdTip'), idle: '요일을 누르면 평균이 보여요' });
+  }
+  function tile(l, v, s){ return '<div class="tile"><div class="tl">' + l + '</div><div class="tv num">' + v + '</div><div class="ts">' + s + '</div></div>'; }
+}
+
+/* ───── 엑셀 내보내기 — 요약 · 일별 · 메뉴별 · 판매 예측 · 재고 예측 · 재고 경고 · 레시피 · 재고 현황 ───── */
+function exportXlsx(btn){
+  if (!window.XLSX) return showToast('엑셀 도구를 불러오지 못했어요', '앱을 새로고침해 주세요', { err: true });
+  if (btn) btn.disabled = true;
+  Promise.all([INS.data ? Promise.resolve(INS.data) : fetchInsight(), RC.data ? Promise.resolve(RC.data) : loadRecipes()]).then(function(v){
+    var d = v[0], R = v[1], I = d.insight, k = I.kpi || {}, fd = (I.forecast && I.forecast.days) || [];
+    var stamp = todayIso().replace(/-/g, '');
+    var sheets = [];
+    sheets.push({ name: '요약', note: '스캔재고 판매·예측 — ' + todayIso() + ' 기준 · 판매 ' + (I.firstDay || '-') + '~' + (I.lastDay || '-'), cols: [{ h: '항목', w: 26 }, { h: '값', w: 18 }, { h: '설명', w: 60 }], rows: [
+      ['기간', I.range + '일', '최근 ' + (I.spanDays || 0) + '일 (판매 기록 기준)'],
+      ['판매 수량', k.qty == null ? null : k.qty, '취소 제외 · 서비스·직원식·시식 포함'],
+      ['매출', k.amount == null ? null : k.amount, '금액이 적힌 판매만'],
+      ['하루 평균 판매', k.perDay == null ? null : k.perDay, ''],
+      ['직전 기간 대비 수량', k.change == null ? '' : k.change + '%', ''],
+      ['직전 기간 대비 매출', k.amountChange == null ? '' : k.amountChange + '%', ''],
+      ['다음 7일 예상 수량', fd.slice(0, 7).reduce(function(a, x){ return a + x.qty; }, 0), I.method],
+      ['다음 7일 예상 매출', fd.slice(0, 7).reduce(function(a, x){ return a + x.amount; }, 0), '메뉴별 평균 판매가(없으면 레시피 판매가) × 예상 수량'],
+      ['예측 정확도', k.accuracy == null ? '' : k.accuracy + '%', '최근 7일을 그 전 기록만으로 맞혀 본 결과 (21일 이상일 때)'],
+      ['재고 경고', (d.warnings || []).length, '재고 경고 시트 참고'],
+      ['등록 레시피', R.recipes.length, ''],
+    ] });
+    sheets.push({ name: '일별 판매', cols: [{ h: '일자', w: 12 }, { h: '요일', w: 6 }, { h: '구분', w: 8 }, { h: '판매 수량', w: 11, fmt: 'dec' }, { h: '매출', w: 14, fmt: 'won' }],
+      rows: (I.daily || []).map(function(x){ return [x.d, x.wd, '실제', x.qty, x.amount || null]; }).concat(fd.map(function(x){ return [x.d, x.wd, '예측', x.qty, x.amount || null]; })) });
+    sheets.push({ name: '메뉴별 판매', cols: [{ h: '메뉴', w: 22 }, { h: '판매 수량', w: 11, fmt: 'dec' }, { h: '매출', w: 14, fmt: 'won' }, { h: '비중', w: 8, fmt: 'pct' }, { h: '하루 평균', w: 10, fmt: 'dec' }, { h: '직전 대비', w: 10, fmt: 'pct' }, { h: '평균 판매가', w: 12, fmt: 'won' }, { h: '다음 7일 예상', w: 13, fmt: 'dec' }, { h: '예상 매출', w: 14, fmt: 'won' }, { h: '레시피', w: 10 }],
+      rows: (I.menus || []).map(function(m){ var f = I.forecast.menus.filter(function(x){ return x.menu === m.menu; })[0] || { byDay: [] }; var f7 = f.byDay.slice(0, 7).reduce(function(a, b){ return a + b; }, 0);
+        return [m.menu, m.qty, m.amount || null, m.share, m.perDay, m.change, m.avgPrice || null, Math.round(f7 * 10) / 10, Math.round(f7 * (m.avgPrice || 0)) || null, m.noRecipe ? '없음' : m.rid]; }) });
+    var topMenus = ((I.forecast && I.forecast.menus) || []).slice(0, 20);
+    sheets.push({ name: '판매 예측', note: I.method, cols: [{ h: '일자', w: 12 }, { h: '요일', w: 6 }, { h: '예상 수량', w: 11, fmt: 'dec' }, { h: '예상 매출', w: 14, fmt: 'won' }].concat(topMenus.map(function(m){ return { h: m.menu, w: Math.min(18, Math.max(9, m.menu.length * 1.6)), fmt: 'dec' }; })),
+      rows: fd.map(function(x, i){ return [x.d, x.wd, x.qty, x.amount || null].concat(topMenus.map(function(m){ return m.byDay[i]; })); }) });
+    sheets.push({ name: '재고 예측', note: '지금 재고 − 날짜별 예상 판매 × 레시피 정량 (마지막 판매일 다음 날부터)', cols: [{ h: '품목ID', w: 10 }, { h: '품목', w: 20 }, { h: '단위', w: 6 }, { h: '지금 재고', w: 11, fmt: 'dec' }, { h: '안전재고', w: 10, fmt: 'dec' }, { h: '예측 기간 소모', w: 13, fmt: 'dec' }, { h: '하루 소모', w: 10, fmt: 'dec' }, { h: '남은 일수', w: 10, fmt: 'dec' }, { h: '소진 예상일', w: 12 }, { h: '안전재고 도달일', w: 14 }, { h: '비고', w: 14 }].concat(fd.map(function(x){ return { h: md(x.d) + ' 예상', w: 10, fmt: 'dec' }; })),
+      rows: (I.stock || []).map(function(x){ return [x.id, x.name, x.unit, x.stock, x.safety || null, x.use, x.perDay, x.daysLeft, x.outDate || '', x.lowDate || '', x.mismatch ? '단위 불일치' : ''].concat(x.projected); }) });
+    var LVN = { high: '확인 필요', mid: '살펴보기', low: '참고' };
+    sheets.push({ name: '재고 경고', cols: [{ h: '수준', w: 10 }, { h: '대상', w: 22 }, { h: 'ID', w: 12 }, { h: '내용', w: 70 }, { h: '할 일', w: 14 }],
+      rows: (d.warnings || []).map(function(w){ return [LVN[w.level], w.name, /^ITM-|^REC-/.test(w.id) ? w.id : '', w.msg, FIX[w.fix] || '']; }) });
+    var rrows = []; R.recipes.forEach(function(r){ r.lines.forEach(function(l, i){ rrows.push([r.rid, r.menu, i ? null : r.price, i ? null : r.cost, i ? null : r.costRate, r.active ? 'Y' : 'N', l.target, l.name, l.qty, l.unit || l.itemUnit, l.apply ? 'Y' : 'N', l.warn.join(' · ')]); }); });
+    sheets.push({ name: '레시피', cols: [{ h: '레시피ID', w: 10 }, { h: '메뉴', w: 20 }, { h: '판매가', w: 11, fmt: 'won' }, { h: '원가', w: 11, fmt: 'won' }, { h: '원가율', w: 8, fmt: 'pct' }, { h: '판매중', w: 7 }, { h: '재료ID', w: 10 }, { h: '재료', w: 20 }, { h: '정량', w: 9, fmt: 'dec' }, { h: '단위', w: 6 }, { h: '수율적용', w: 8 }, { h: '확인', w: 30 }], rows: rrows });
+    sheets.push({ name: '재고 현황', cols: [{ h: '품목ID', w: 10 }, { h: '품목', w: 20 }, { h: '단위', w: 6 }, { h: '현재고', w: 11, fmt: 'dec' }, { h: '최근 실사', w: 18 }, { h: '최근 입고', w: 18 }, { h: '유통기한', w: 12 }, { h: '판매 소모', w: 11, fmt: 'dec' }, { h: '하루 평균', w: 10, fmt: 'dec' }, { h: '안전재고', w: 10, fmt: 'dec' }, { h: '판정', w: 10 }],
+      rows: S.items.map(function(x){ return [x.id, x.name, x.unit, x.stock, x.count ? x.count.at : '', x.lastIn || '', x.expiry || '', x.useQty || null, x.daily || null, x.safety || null, noRec(x) ? '기록 없음' : x.level === 'out' ? '재고 없음' : x.level === 'low' ? '부족' : x.level === 'order' ? '발주 필요' : '']; }) });
+    return XLSX.download(XLSX.build(sheets), '스캔재고_판매예측_' + stamp + '.xlsx').then(function(){
+      tick('ok'); if (btn){ btn.classList.add('done'); setTimeout(function(){ btn.classList.remove('done'); btn.disabled = false; }, 1400); }
+      showToast('엑셀을 만들었어요', sheets.length + '개 시트 · 스캔재고_판매예측_' + stamp + '.xlsx');
+    });
+  }).catch(function(e){ if (btn) btn.disabled = false; tick('err'); showToast('엑셀을 만들지 못했어요', e.message, { err: true }); });
+}
+$('xlsBtn').addEventListener('click', function(){ tick('tap'); if (!S.online) return showToast('연결된 뒤에 받을 수 있어요', '', { err: true }); exportXlsx(null); });
+
+/* ───── 품목 삭제 — 품목표·1개당 양에서만 빼고 기록은 남긴다 ───── */
+function confirmDeleteItem(x){
+  var html = '<div class="hero"><div class="ic" style="background:var(--red)">−</div><h2>' + esc(x.name) + ' 삭제</h2><div class="sub num">' + esc([x.id, x.barcode].filter(Boolean).join(' · ')) + '</div></div>' +
+    '<div class="group"><div class="row"><div class="k">지금 재고</div><div class="num">' + (noRec(x) ? '기록 없음' : fmt(x.stock) + x.unit) + '</div></div>' +
+    '<div class="row"><div class="k">지워지는 곳<small>01_품목 · 17_단위환산(1개당 양)</small></div></div>' +
+    '<div class="row"><div class="k">남는 곳<small>입고·실사·폐기 기록은 그대로 남아요 (원본 불변)</small></div></div></div>' +
+    (x.stock > 0 ? '<div class="note">재고가 ' + fmt(x.stock) + x.unit + ' 남아 있어요. 다 썼거나 버렸다면 먼저 폐기·실사로 맞추는 게 좋아요.</div>' : '') +
+    '<div class="gfoot" style="margin:10px 4px 0">레시피에서 쓰는 품목은 지울 수 없어요(레시피에서 먼저 빼 주세요). ' + (GH() ? 'GitHub 기록에 이전 내용이 남아 되돌릴 수 있어요.' : '그날 첫 변경 전 백업/ 에 복사돼요.') + '</div>' +
+    '<div style="margin-top:16px"><button class="btn red" data-press id="delGo"><span>품목 삭제</span><span class="ok">' + ICON_OK + '</span></button></div>' +
+    '<div style="text-align:center;margin-top:8px"><button class="link" id="delNo" style="font-size:15px">취소</button></div>';
+  openSheet('품목 삭제', html);
+  $('delNo').addEventListener('click', function(){ tick('tap'); openItem(S.byId[x.id] || x); });
+  $('delGo').addEventListener('click', function(){
+    var go = $('delGo'); go.disabled = true;
+    api('POST', 'api/item/delete', { item_id: x.id }).then(function(){
+      tick('ok'); go.classList.add('done');
+      S.items = S.items.filter(function(i){ return i.id !== x.id; }); ingest(S.items); renderList();
+      showToast(x.name + ' 삭제', x.id + ' · 기록은 남아 있어요');
+      setTimeout(function(){ closeSheet(); load(); }, 520);
+    }).catch(function(e){ go.disabled = false; tick('err'); shake(go); showToast('지우지 못했어요', e.message, { err: true }); });
+  });
+}
+$('addManual').addEventListener('click', function(){ tick('tap'); openRegister(''); });
+renderOps();
 
 window.__scan = onScan;   /* 검증용 */
 renderQ();

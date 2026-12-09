@@ -251,6 +251,7 @@ button,input,select{font-family:inherit;letter-spacing:inherit}
 <div class="wrap">
   <div class="large"><h1 id="bigTitle">재고</h1><p id="today">—</p></div>
 
+  <div class="banner" id="moveBanner"></div>
   <div class="banner" id="banner"></div>
 
   <div class="seg" id="mode" role="tablist" aria-label="모드">
@@ -398,7 +399,8 @@ S.quick = LS.get('quick', true);
 /* GitHub Pages(웹 버전)로 열렸으면 화면은 GitHub 에서, 저장은 PC 서버로 보낸다.
    PC 서버가 직접 준 화면이면 지금처럼 같은 주소. PC 주소는 이 핸드폰에만 저장(공개 저장소에 남기지 않음). */
 var REMOTE = /\.github\.io$/i.test(location.hostname);
-function srv(){ return REMOTE ? String(LS.get('server', '')).replace(/\/+$/, '') : ''; }
+/* GitHub 화면은 GitHub 저장만 쓴다 — 예전 'PC 서버' 주소는 무시(PC 의 CSV 만 읽어 GitHub 기록과 재고가 갈라졌음) */
+function srv(){ return ''; }
 function U(p){ return REMOTE ? srv() + '/' + String(p).replace(/^\//, '') : p; }
 /* GitHub 저장 모드 — PC 없이 GitHub 비공개 데이터 저장소의 CSV 에 직접 기록(gh_backend.js) */
 function GH(){ return REMOTE && !!window.GHB && GHB.configured(); }
@@ -422,7 +424,7 @@ function headers(){ var h = { 'Content-Type': 'application/json' }, pin = LS.get
 function rawApi(method, url, body){
   var ctl = window.AbortController ? new AbortController() : null, tm = ctl ? setTimeout(function(){ ctl.abort(); }, 8000) : 0;
   if (GH()){ clearTimeout(tm); return GHB.call(method, url, body).catch(function(e){ if (e.net) throw NetErr('GitHub 에 닿지 않아요'); throw e; }); }
-  if (REMOTE && !srv()){ clearTimeout(tm); return Promise.reject(Object.assign(NetErr('PC 서버 주소를 먼저 넣어 주세요'), { noServer: true })); }
+  if (REMOTE && !srv()){ clearTimeout(tm); return Promise.reject(Object.assign(NetErr('GitHub 토큰을 먼저 넣어 주세요'), { noServer: true })); }
   return fetch(U(url), { method: method, headers: headers(), body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: ctl ? ctl.signal : undefined })
     .catch(function(){ throw NetErr(); })
     .then(function(r){ clearTimeout(tm); return r.json().catch(function(){ return {}; }).then(function(j){
@@ -509,6 +511,7 @@ function load(){
     var b = $('banner'), cached = LS.get('state', null);
     if (e && e.pin) { b.classList.add('on'); b.innerHTML = '<b>' + esc(e.message) + '</b>'; }
     var cfgErr = GH() && e && !e.net;
+    if (REMOTE && !GH()) cached = null;
     if (cached && cached.items && cached.items.length){
       /* 핸드폰 오프라인 — 마지막으로 받아 둔 재고로 계속 일한다 */
       ingest(cached.items); S.salesRows = cached.salesRows || 0; S.usage = cached.usage || null; renderList();
@@ -523,8 +526,6 @@ function load(){
     b.classList.add('on');
     if (REMOTE){
       b.innerHTML = GH() ? (cfgErr ? '<b>GitHub 저장소 문제:</b> ' + esc(e.message) : '<b>GitHub 에 닿지 않아요.</b> 인터넷 연결을 확인해 주세요.') + ' <button class="link" id="bSrv" style="font-size:14px">저장 위치 설정</button>'
-        : srv()
-        ? '<b>PC 서버에 닿지 않아요.</b> PC에서 <code>node scan_stock_serve.js --phone</code> 이 켜져 있는지, 이 아이폰에 인증서를 설치·신뢰했는지 확인해 주세요. <button class="link" id="bSrv" style="font-size:14px">PC 서버 설정</button>'
         : '<b>처음이시죠?</b> 저장할 곳을 정해 주세요. GitHub에 바로 저장하면 PC가 꺼져 있어도 돼요. <button class="link" id="bSrv" style="font-size:14px">저장 위치 정하기</button>';
       $('bSrv').addEventListener('click', function(){ tick('tap'); openServer(); });
       $('list').innerHTML = '<div class="empty">저장 위치에 연결되면 품목과 재고가 여기에 보여요.</div>';
@@ -545,8 +546,11 @@ function ingest(items){
 }
 
 /* ══════════════ 목록 ══════════════ */
+/* 실사·입고·폐기가 한 번도 없는 품목 — 0 이지만 '없음'이 아니라 아직 모르는 것 */
+function noRec(x){ return x.stock != null && !x.count && !x.lastIn && !x.inQty && !x.wasteQty && !x.useQty && !(x.history && x.history.length); }
 function stockTag(x){
   if (x.stock == null) return '';
+  if (noRec(x)) return '<div class="v2" style="color:var(--label3)">기록 없음</div>';
   var d = daysTo(x.expiry);
   if (d != null && d <= 3) return '<div class="v2" style="color:var(--orange)">' + (d <= 0 ? '오늘 만료' : 'D-' + d) + '</div>';
   if (x.stock <= 0) return '<div class="v2" style="color:var(--red)">재고 없음</div>';
@@ -599,7 +603,7 @@ $('alertBox').addEventListener('click', function(e){
 function renderList(){
   renderPerRow();
   var rows = S.items.filter(function(x){ return matches(x, S.filter); });
-  var tot = S.items.length, zero = S.items.filter(function(x){ return x.stock != null && x.stock <= 0; }).length;
+  var tot = S.items.length, zero = S.items.filter(function(x){ return x.stock != null && x.stock <= 0 && !noRec(x); }).length;
   $('sumTxt').textContent = tot ? tot + '품목' + (zero ? ' · 재고 없음 ' + zero : '') : '';
   renderAlerts();
   if (!rows.length){
@@ -610,7 +614,7 @@ function renderList(){
     return '<div class="cell" data-id="' + esc(x.id) + '">' +
       '<div class="ic" style="background:' + colorOf(x) + '">' + esc((x.name || '?').charAt(0)) + '</div>' +
       '<div class="tx"><div class="t1">' + esc(x.name) + '</div><div class="t2">' + esc([x.id, x.loc, x.lastIn ? '입고 ' + md(x.lastIn) : ''].filter(Boolean).join(' · ')) + '</div></div>' +
-      '<div class="val"><div class="v1 num" data-stock="' + esc(x.id) + '">' + (x.stock == null ? '—' : fmt(x.stock)) + '<small>' + esc(x.unit) + '</small></div>' + stockTag(x) + '</div>' +
+      '<div class="val"><div class="v1 num" data-stock="' + esc(x.id) + '">' + (x.stock == null || noRec(x) ? '—' : fmt(x.stock)) + '<small>' + (noRec(x) ? '' : esc(x.unit)) + '</small></div>' + stockTag(x) + '</div>' +
       '<svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '</div>';
   }).join('');
@@ -838,11 +842,13 @@ function heroHtml(x){
   if (x.category) tags.push('<span class="tag n">' + esc(x.category) + '</span>');
   if (x.loc) tags.push('<span class="tag b">' + esc(x.loc) + '</span>');
   if (d != null) tags.push('<span class="tag ' + (d <= 3 ? 'o' : 'g') + '">유통기한 ' + md(x.expiry) + (d <= 3 ? ' · D-' + Math.max(0, d) : '') + '</span>');
-  if (x.stock != null && x.stock <= 0) tags.push('<span class="tag r">재고 없음</span>');
+  if (noRec(x)) tags.push('<span class="tag n">기록 없음</span>');
+  else if (x.stock != null && x.stock <= 0) tags.push('<span class="tag r">재고 없음</span>');
   else if (x.level === 'low') tags.push('<span class="tag r">부족' + (x.daysLeft != null ? ' · ' + x.daysLeft + '일분' : '') + '</span>');
   else if (x.level === 'order') tags.push('<span class="tag o">발주 필요 +' + fmt(x.need) + x.unit + '</span>');
   if (x.useWarn) tags.push('<span class="tag o">' + esc(x.useWarn) + '</span>');
   var basis = x.stock == null ? '서버 연결 후 재고가 보여요'
+    : noRec(x) ? '아직 기록이 없어요 — 입고하거나 실사로 지금 수량을 넣어 주세요'
     : x.count ? '실사 ' + md(x.count.at) + ' ' + fmt(x.count.qty) + x.unit + ' 기준 · 이후 입고 +' + fmt(x.inQty || 0) + (x.wasteQty ? ' · 폐기 −' + fmt(x.wasteQty) : '') + (x.useQty ? ' · 판매 −' + fmt(x.useQty) : '')
     : '실사 기록 없음 — 입고 합계' + (x.wasteQty || x.useQty ? '에서 ' + [x.wasteQty ? '폐기' : '', x.useQty ? '판매 소모' : ''].filter(Boolean).join('·') + '를 뺀 값' : '') + '이에요';
   if (x.daily > 0) basis += '\n하루 평균 ' + fmt(x.daily) + x.unit + ' · 안전재고 ' + fmt(x.safety) + x.unit + (x.daysLeft != null ? ' · 약 ' + x.daysLeft + '일분' : '');
@@ -1094,15 +1100,7 @@ function openServer(){
     '<div style="margin-top:14px"><button class="btn" data-press id="gGo"><span>' + (GH() ? '다시 연결 확인' : 'GitHub 연결') + '</span><span class="ok">' + ICON_OK + '</span></button></div>' +
     (GH() ? '<div style="text-align:center;margin-top:8px"><button class="link" id="gOff" style="font-size:14px;color:var(--red)">GitHub 연결 끊기</button></div>' : '') +
     '<div class="diff" id="gMsg" style="margin-top:10px"></div>' +
-    '<div class="ghead" style="margin-top:28px"><span>또는 PC 서버 (PC가 켜져 있을 때)</span></div><div class="group"><div class="row"><input class="inl" id="sUrl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://PC주소:8790" value="' + esc(cur) + '" style="width:100%;text-align:left"></div></div>' +
-    '<div class="gfoot" style="margin:8px 4px 0">PC 서버 창의 <b>핸드폰에서:</b> 줄에 나온 주소예요.</div>' +
-    '<div class="ghead"><span>처음 한 번 — 인증서</span></div><div class="group">' +
-    '<div class="row"><div class="k">① 인증서 받기<small>Safari에서 "허용" → 프로필이 다운로드돼요</small></div><button class="link" id="sCa" style="font-size:15px">받기</button></div>' +
-    '<div class="row"><div class="k">② 설치<small>설정 앱 → 프로필이 다운로드됨 → 설치</small></div></div>' +
-    '<div class="row"><div class="k">③ 신뢰 켜기<small>설정 → 일반 → 정보 → 인증서 신뢰 설정 → ScanStock Local CA</small></div></div></div>' +
-    '<div style="margin-top:18px"><button class="btn" data-press id="sGo"><span>연결 확인</span><span class="ok">' + ICON_OK + '</span></button></div>' +
-    '<div class="diff" id="sMsg" style="margin-top:10px"></div>');
-  var u = $('sUrl'), go = $('sGo'), msg = $('sMsg');
+    '<div class="gfoot" style="margin:14px 4px 0">홈 화면에 추가한 앱은 Safari와 저장 공간이 따로예요. <b>홈 화면 앱을 처음 열었을 때 토큰을 한 번 더</b> 넣어 주세요.</div>');
   $('gNew').addEventListener('click', function(){ tick('tap'); window.open('https://github.com/settings/personal-access-tokens/new', '_blank'); });
   if ($('gOff')) $('gOff').addEventListener('click', function(){ GHB.setCfg(null); LS.set('state', null); tick('tap'); showToast('GitHub 연결을 끊었어요', '토큰을 이 기기에서 지웠어요'); closeSheet(); renderSrv(); load(); });
   $('gGo').addEventListener('click', function(){
@@ -1118,38 +1116,23 @@ function openServer(){
       setTimeout(function(){ closeSheet(); renderSrv(); load(); }, 520);
     }).catch(function(e){ gg.disabled = false; tick('err'); shake(gg); gm.style.color = 'var(--red)'; gm.textContent = e.net ? 'GitHub 에 닿지 않아요 — 인터넷 연결을 확인해 주세요' : e.message; });
   });
-  function norm(){
-    var v = u.value.trim().replace(/\s+/g, '');
-    if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v;
-    return v.replace(/\/(스캔재고\.html|api.*|ca\.crt)?$/i, '').replace(/\/+$/, '');
-  }
-  $('sCa').addEventListener('click', function(){
-    var v = norm(); if (!v){ shake(u); tick('err'); return; }
-    tick('tap'); window.open(v + '/ca.crt', '_blank');
-  });
-  go.addEventListener('click', function(){
-    var v = norm();
-    if (!/^https:\/\/[^\s/]+$/i.test(v)){ shake(u); tick('err'); msg.style.color = 'var(--red)'; msg.textContent = 'https:// 로 시작하는 주소를 넣어 주세요 (GitHub 화면에서는 http 서버에 연결할 수 없어요)'; return; }
-    LS.set('server', v); go.disabled = true; msg.style.color = 'var(--label2)'; msg.textContent = '확인하는 중…';
-    rawApi('GET', 'api/state').then(function(){ return true; }, function(e){ if (e.pin) return true; throw e; }).then(function(){
-      tick('ok'); go.classList.add('done'); msg.textContent = '';
-      showToast('PC 서버에 연결됐어요', v.replace(/^https:\/\//, ''));
-      setTimeout(function(){ closeSheet(); load(); renderSrv(); }, 520);
-    }).catch(function(e){
-      go.disabled = false; tick('err'); shake(go); msg.style.color = 'var(--red)';
-      msg.textContent = e.net ? '닿지 않아요 — ① PC 서버가 --phone 으로 켜져 있는지 ② 위 인증서 ①~③을 했는지 확인해 주세요.' : e.message;
-    });
-  });
 }
 function renderSrv(){
   if (!REMOTE) return;
   $('srvRow').hidden = false;
   var gc = window.GHB && GHB.cfg();
-  $('srvSub').textContent = GH() ? 'GitHub · ' + gc.owner + '/' + gc.repo : srv() ? 'PC 서버 · ' + srv().replace(/^https:\/\//, '') : '정해야 저장돼요';
-  $('srvBtn').textContent = GH() || srv() ? '바꾸기' : '설정';
+  $('srvSub').textContent = GH() ? 'GitHub · ' + gc.owner + '/' + gc.repo : 'GitHub 토큰을 넣어야 저장돼요';
+  $('srvBtn').textContent = GH() ? '바꾸기' : '설정';
 }
 $('srvBtn').addEventListener('click', function(){ tick('tap'); openServer(); });
 renderSrv();
+/* 핸드폰이 PC 서버 주소(예전 홈 화면 아이콘)로 열었으면 — 이 화면은 PC 의 CSV 만 보여서 GitHub 에 저장한 재고가 안 보인다 */
+(function(){
+  if (REMOTE || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+  var b = $('moveBanner'); b.classList.add('on');
+  b.innerHTML = '<b>이 주소는 예전 PC 버전이에요.</b> GitHub에 저장한 재고는 여기서 안 보여요. ' +
+    '<a class="link" style="font-size:14px" href="https://peter178018-sketch.github.io/jaego-scan/">GitHub 앱 열기</a> — 열어서 홈 화면에 추가하고, 이 아이콘은 지워 주세요.';
+})();
 
 /* ══════════════ PIN 시트 (핸드폰에서 처음 저장할 때) ══════════════ */
 function askPin(){
